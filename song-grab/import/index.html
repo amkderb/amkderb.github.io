@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sonar · Batch Download</title>
+<style>
+  :root { color-scheme: dark; }
+  body { background:#0b0f0c; color:#e9f5ec; font-family: Georgia, 'Times New Roman', serif; margin:0; padding:22px 18px 34px; }
+  h1 { font-size:22px; margin:0 0 6px; letter-spacing:2px; }
+  .accent { color:#3ddc84; }
+  .muted { color:#9fb3a4; font-size:15px; }
+  button { width:100%; padding:16px; font-size:18px; font-weight:bold; border-radius:14px; border:0; background:#3ddc84; color:#06130a; margin:16px 0 10px; font-family:inherit; letter-spacing:1px; }
+  .box { border:1px solid #1e3627; border-radius:14px; padding:12px 14px; background:#0f1712; margin-top:8px; }
+  ol { font-size:15px; line-height:1.5; padding-left:24px; margin:8px 0 0; }
+  li { margin:2px 0; }
+</style>
+</head>
+<body>
+<h1 class="accent">SONAR · BATCH DOWNLOAD</h1>
+<div id="msg" class="muted">Opening Sonar…</div>
+<button id="go" type="button">OPEN IN SONAR</button>
+<div class="box"><div class="muted" id="count"></div><ol id="list"></ol></div>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var raw = params.get('list') || params.get('q') || '';
+  var lines = raw.replace(/\r/g, '\n').split(/\n/).map(function (s) { return s.trim().replace(/^[-\u2022]\s+/, '').trim(); }).filter(function (s) { return s.length > 0; });
+  var seen = {};
+  var uniq = [];
+  lines.forEach(function (l) { var k = l.toLowerCase(); if (!seen[k]) { seen[k] = 1; uniq.push(l); } });
+  document.getElementById('count').textContent = uniq.length + (uniq.length === 1 ? ' song' : ' songs');
+  var ol = document.getElementById('list');
+  uniq.forEach(function (l) { var li = document.createElement('li'); li.textContent = l; ol.appendChild(li); });
+  if (!uniq.length) {
+    document.getElementById('msg').textContent = 'No song list in this link. In Sonar use COPY LINK on the batch screen and open that link instead.';
+    document.getElementById('go').style.display = 'none';
+    return;
+  }
+  var target = 'songgrab://batch?list=' + encodeURIComponent(uniq.join('\n'));
+  var go = document.getElementById('go');
+  go.addEventListener('click', function () { location.href = target; });
+  setTimeout(function () { location.href = target; }, 350);
+})();
+</script>
+</body>
+</html>
